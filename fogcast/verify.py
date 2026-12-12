@@ -2,6 +2,7 @@
   python -m fogcast.verify backtest [days]   -> reports/backtest_accuracy.json
 """
 import json
+from pathlib import Path
 import sys
 
 import joblib
@@ -93,3 +94,91 @@ if __name__ == "__main__":
         r = backtest(int(sys.argv[2]) if len(sys.argv) > 2 else 30)
         (REPORTS / "backtest_accuracy.json").write_text(json.dumps(r, ensure_ascii=False))
         print(json.dumps(r, ensure_ascii=False, indent=1))
+
+
+# ---------------------------------------------------------------- verification page data
+VERIFIED = DATA / "verified.csv"
+SEASON_M = {10, 11, 12, 1, 2, 3}
+
+
+def _episodes(times, gap=3):
+    """Group sorted hourly timestamps into episodes (gap in hours allowed inside one)."""
+    out, cur = [], []
+    for t in sorted(times):
+        if cur and (t - cur[-1]) > pd.Timedelta(hours=gap):
+            out.append(cur)
+            cur = []
+        cur.append(t)
+    if cur:
+        out.append(cur)
+    return out
+
+
+def build_verification(obs_recent, out_path, now=None):
+    """Accumulate matured forecasts in data/verified.csv and write the verification summary JSON."""
+    now = now if now is not None else pd.Timestamp.utcnow().tz_localize(None)
+    res = {"generated_utc": now.strftime("%Y-%m-%dT%H:%MZ"), "ready": False}
+    cols = ["station", "issued_utc", "lead_h", "valid_utc", "p", "thr", "actual"]
+    ver = pd.read_csv(VERIFIED) if VERIFIED.exists() else pd.DataFrame(columns=cols)
+    if LOG.exists():
+        lg = pd.read_csv(LOG)
+        lg["valid"] = pd.to_datetime(lg["valid_utc"].str.replace("Z", "", regex=False))
+        have = set(zip(ver["station"], ver["issued_utc"], ver["lead_h"]))
+        new = []
+        for _, r in lg.iterrows():
+            if (r["station"], r["issued_utc"], r["lead_h"]) in have or r["valid"] > now:
+                continue
+            o = obs_recent.get(r["station"])
+            if o is not None and r["valid"] in o.index and pd.notna(o.loc[r["valid"], "mist"]):
+                d = {k: r[k] for k in cols[:-1]}
+                d["actual"] = int(o.loc[r["valid"], "mist"])
+                new.append(d)
+        if new:
+            ver = pd.concat([ver, pd.DataFrame(new)], ignore_index=True)
+    ver = ver.drop_duplicates(["station", "issued_utc", "lead_h"])
+    ver.to_csv(VERIFIED, index=False)
+    if ver.empty:
+        res["note"] = "لم تتوفر بعد توقعات مكتملة المقارنة بالرصد."
+        Path(out_path).write_text(json.dumps(res, ensure_ascii=False))
+        return res
+    ver["valid"] = pd.to_datetime(ver["valid_utc"].str.replace("Z", "", regex=False))
+    ver["issued"] = pd.to_datetime(ver["issued_utc"].str.replace("Z", "", regex=False))
+    ver["hit"] = ver["p"] >= ver["thr"]
+    ver["season"] = ver["valid"].dt.month.isin(SEASON_M)
+    res.update(ready=True, since=ver["issued"].min().strftime("%Y-%m-%d"), n=int(len(ver)),
+               days=int((ver["issued"].max() - ver["issued"].min()).days + 1),
+               events=int(ver["actual"].sum()))
+    s = ver[ver["season"]]
+    res["season_n"] = int(len(s))
+    res["by_lead"] = {str(int(h)): _stats(g["actual"], g["hit"]) for h, g in s.groupby("lead_h")}
+    res["by_station"] = {st: _stats(g["actual"], g["hit"]) for st, g in s.groupby("station")}
+    bins = [0, 0.1, 0.3, 0.5, 0.7, 1.0001]
+    rel = []
+    for lo, hi in zip(bins[:-1], bins[1:]):
+        g = s[(s["p"] >= lo) & (s["p"] < hi)]
+        rel.append({"lo": lo, "hi": min(hi, 1.0), "n": int(len(g)),
+                    "pred": round(float(g["p"].mean()), 3) if len(g) else None,
+                    "obs": round(float(g["actual"].mean()), 3) if len(g) else None})
+    res["reliability"] = rel
+    # recent episodes (last 21 days), lead 6 and 12
+    recent_cut = now - pd.Timedelta(days=21)
+    ev, fa = [], []
+    for st, g in ver[ver["valid"] >= recent_cut].groupby("station"):
+        ob = g[g["actual"] == 1]["valid"].unique()
+        for ep in _episodes(pd.to_datetime(ob)):
+            sel = g[g["valid"].isin(ep)]
+            row = {"station": st, "start_local": (ep[0] + pd.Timedelta(hours=3)).strftime("%Y-%m-%d %H:%M"), "hours": len(ep)}
+            for h in (6, 12):
+                q = sel[sel["lead_h"] == h]
+                row[f"p{h}"] = round(float(q["p"].max()), 2) if len(q) else None
+                row[f"hit{h}"] = bool(q["hit"].any()) if len(q) else None
+            ev.append(row)
+        pr = g[(g["lead_h"] == 12) & g["hit"] & (g["actual"] == 0)]["valid"].unique()
+        for ep in _episodes(pd.to_datetime(pr)):
+            sel = g[(g["lead_h"] == 12) & g["valid"].isin(ep)]
+            fa.append({"station": st, "start_local": (ep[0] + pd.Timedelta(hours=3)).strftime("%Y-%m-%d %H:%M"),
+                       "hours": len(ep), "p12": round(float(sel["p"].max()), 2)})
+    res["recent_events"] = sorted(ev, key=lambda r: r["start_local"], reverse=True)[:12]
+    res["false_alarms"] = sorted(fa, key=lambda r: r["start_local"], reverse=True)[:8]
+    Path(out_path).write_text(json.dumps(res, ensure_ascii=False))
+    return res

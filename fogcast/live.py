@@ -3,6 +3,7 @@ Needs internet: latest METAR (IEM) + NWP forecast (Open-Meteo) and the trained m
   python -m fogcast.live [out.json]
 """
 import json
+from pathlib import Path
 import sys
 import time
 
@@ -128,6 +129,10 @@ def main(out="forecast.json", asof=None):
             for s in targets:
                 recent[s] = parse_metar(fetch_metar_df(s, (now - pd.Timedelta(days=35)).normalize(), now + pd.Timedelta(days=1)))
             acc["live"] = verify.live_accuracy(recent)
+            try:
+                verify.build_verification(recent, str(Path(out).parent / "verification.json"))
+            except Exception as e:  # noqa: BLE001
+                print("verification page skipped:", str(e)[:100])
         except Exception as e:  # noqa: BLE001
             print("verification skipped:", str(e)[:100])
     res["accuracy"] = acc

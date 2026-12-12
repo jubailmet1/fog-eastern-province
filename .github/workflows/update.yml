@@ -27,7 +27,7 @@ jobs:
         run: |
           git config user.name "fogcast-bot"
           git config user.email "fogcast-bot@users.noreply.github.com"
-          git add site/forecast.json data/forecast_log.csv
+          git add site data
           git diff --cached --quiet || git commit -m "update forecast $(date -u +%FT%TZ)"
           git push
       - uses: actions/upload-pages-artifact@v3
