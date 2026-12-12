@@ -6,7 +6,9 @@
 <title>توقع الضباب – المنطقة الشرقية</title>
 <style>
 :root{--bg:#f6f7f9;--card:#fff;--ink:#16202b;--mut:#64707d;--line:#e3e7ec;--none:#cfd6dd;--low:#e9c46a;--mod:#f08a24;--high:#d62f3a;--ok:#2a9d8f;--acc:#1f6feb}
-@media(prefers-color-scheme:dark){:root{--bg:#10151b;--card:#18202a;--ink:#e8edf2;--mut:#93a0ad;--line:#2a3541;--none:#3b4856;--low:#c9a227;--mod:#e07b16;--high:#ef4b57;--ok:#3cb4a5;--acc:#5aa0ff}}
+@media(prefers-color-scheme:dark){:root:not([data-theme]){--bg:#10151b;--card:#18202a;--ink:#e8edf2;--mut:#93a0ad;--line:#2a3541;--none:#3b4856;--low:#c9a227;--mod:#e07b16;--high:#ef4b57;--ok:#3cb4a5;--acc:#5aa0ff}}
+:root[data-theme=dark]{--bg:#10151b;--card:#18202a;--ink:#e8edf2;--mut:#93a0ad;--line:#2a3541;--none:#3b4856;--low:#c9a227;--mod:#e07b16;--high:#ef4b57;--ok:#3cb4a5;--acc:#5aa0ff;color-scheme:dark}
+:root[data-theme=light]{color-scheme:light}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.55;padding:14px 12px 40px}
 .wrap{max-width:560px;margin:0 auto}
@@ -26,7 +28,12 @@ h1{font-size:22px;margin:4px 0 2px}
 .l-none{background:var(--none)}.l-low{background:var(--low)}.l-moderate{background:var(--mod)}.l-high{background:var(--high)}
 .tm{font-size:10.5px;color:var(--mut);margin-top:4px;direction:ltr}
 .act{font-size:11px;height:14px}
-.dy{font-size:10.5px;color:var(--acc);font-weight:700;height:16px;white-space:nowrap;width:0;display:flex;justify-content:flex-start;overflow:visible}
+.days{display:flex;gap:4px;margin-top:6px}
+.dseg{text-align:center;font-size:11px;color:var(--acc);font-weight:700;border-top:2px solid var(--acc);padding-top:3px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;min-width:0}
+.dseg.alt{border-top-color:var(--mut);color:var(--mut)}
+.col.nd{border-right:1px dashed var(--line);margin-right:-2px;padding-right:2px}
+.themebtn{background:var(--card);color:var(--ink);border:1px solid var(--line);border-radius:999px;width:38px;height:38px;font-size:18px;line-height:1;cursor:pointer;flex:none}
+.hrow{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
 .today{font-size:14px;font-weight:700;color:var(--acc);margin:0 0 2px}
 .fog{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:12.5px;color:var(--mut)}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
@@ -47,7 +54,7 @@ h2{font-size:16px;margin:0 0 4px}
 </head>
 <body>
 <div class="wrap">
-  <h1>توقع الضباب – المنطقة الشرقية</h1>
+  <div class="hrow"><h1>توقع الضباب – المنطقة الشرقية</h1><button class="themebtn" id="themebtn" type="button" aria-label="تبديل الوضع الليلي والنهاري">🌓</button></div>
   <div class="today" id="today"></div>
   <p class="sub" id="upd">جارٍ التحميل…</p>
   <div id="banner"></div>
@@ -108,7 +115,7 @@ h2{font-size:16px;margin:0 0 4px}
       var lvl=worst.level;
       var bd=el("div","badge b-"+lvl,LV[lvl]+" · "+Math.round(worst.p*100)+"%");
       top.appendChild(bd);c.appendChild(top);
-      var tl=el("div","tl");var prevDay="";
+      var tl=el("div","tl");var prevDay="";var segs=[];
       s.mist.forEach(function(x){
         var col=el("div","col");
         col.appendChild(el("div","pct",Math.round(x.p*100)+"%"));
@@ -118,11 +125,20 @@ h2{font-size:16px;margin:0 0 4px}
         col.appendChild(a);
         col.appendChild(el("div","tm",x.valid_local.slice(11,16)));
         var dk=x.valid_local.slice(0,10);
-        col.appendChild(el("div","dy",dk!==prevDay?dayLabel(x.valid_local):""));
+        if(prevDay&&dk!==prevDay)col.className+=" nd";
         prevDay=dk;
+        segs.push(dk);
         tl.appendChild(col);
       });
       c.appendChild(tl);
+      var dr=el("div","days"),k=0;
+      while(k<segs.length){
+        var j=k;while(j<segs.length&&segs[j]===segs[k])j++;
+        var n=j-k,full=dayLabel(segs[k]+" 12:00").replace("،",""),sp=full.split(" ");
+        var seg=el("div","dseg"+((dr.children.length%2)?" alt":""),n>=4?full:(n>=2?sp[0]+" "+sp[1]:sp[0]));
+        seg.style.flex=n+" 1 0";dr.appendChild(seg);k=j;
+      }
+      c.appendChild(dr);
       var f=el("div","fog");
       f.appendChild(el("div",null,"ضباب كثيف (رؤية أقل من 1 كم)"));
       var ch=el("div","chips");
@@ -197,6 +213,16 @@ h2{font-size:16px;margin:0 0 4px}
       else show(d);
     }catch(e){clearTimeout(timer);if(!done)empty()}
   })();
+})();
+</script>
+<script>
+(function(){
+  var r=document.documentElement,b=document.getElementById("themebtn");
+  function cur(){var t=r.getAttribute("data-theme");if(t)return t;return(window.matchMedia&&matchMedia("(prefers-color-scheme:dark)").matches)?"dark":"light"}
+  function icon(){if(b)b.textContent=cur()==="dark"?"☀️":"🌙"}
+  try{var sv=localStorage.getItem("fog-theme");if(sv==="dark"||sv==="light")r.setAttribute("data-theme",sv)}catch(e){}
+  icon();
+  if(b)b.addEventListener("click",function(){var n=cur()==="dark"?"light":"dark";r.setAttribute("data-theme",n);try{localStorage.setItem("fog-theme",n)}catch(e){}icon()});
 })();
 </script>
 </body>
