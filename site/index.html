@@ -1,0 +1,203 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>توقع الضباب – المنطقة الشرقية</title>
+<style>
+:root{--bg:#f6f7f9;--card:#fff;--ink:#16202b;--mut:#64707d;--line:#e3e7ec;--none:#cfd6dd;--low:#e9c46a;--mod:#f08a24;--high:#d62f3a;--ok:#2a9d8f;--acc:#1f6feb}
+@media(prefers-color-scheme:dark){:root{--bg:#10151b;--card:#18202a;--ink:#e8edf2;--mut:#93a0ad;--line:#2a3541;--none:#3b4856;--low:#c9a227;--mod:#e07b16;--high:#ef4b57;--ok:#3cb4a5;--acc:#5aa0ff}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:system-ui,-apple-system,"Segoe UI",Tahoma,sans-serif;line-height:1.55;padding:14px 12px 40px}
+.wrap{max-width:560px;margin:0 auto}
+h1{font-size:22px;margin:4px 0 2px}
+.sub{color:var(--mut);font-size:13px;margin:0 0 12px}
+.banner{background:rgba(31,111,235,.12);border:1px solid var(--acc);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px;margin-bottom:12px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.name{font-size:18px;font-weight:700}
+.now{font-size:12.5px;color:var(--mut);margin-top:2px}
+.badge{border-radius:999px;padding:4px 12px;font-size:13px;font-weight:700;color:#fff;white-space:nowrap}
+.b-none{background:var(--none)}.b-low{background:var(--low);color:#222}.b-moderate{background:var(--mod)}.b-high{background:var(--high)}
+.tl{display:flex;gap:4px;align-items:flex-end;height:104px;margin-top:12px}
+.col{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:flex-end;height:100%;min-width:0}
+.pct{font-size:11px;color:var(--mut);height:14px}
+.bar{width:100%;max-width:30px;border-radius:6px 6px 2px 2px;min-height:3px}
+.l-none{background:var(--none)}.l-low{background:var(--low)}.l-moderate{background:var(--mod)}.l-high{background:var(--high)}
+.tm{font-size:10.5px;color:var(--mut);margin-top:4px;direction:ltr}
+.act{font-size:11px;height:14px}
+.dy{font-size:10.5px;color:var(--acc);font-weight:700;height:16px;white-space:nowrap;width:0;display:flex;justify-content:flex-start;overflow:visible}
+.today{font-size:14px;font-weight:700;color:var(--acc);margin:0 0 2px}
+.fog{margin-top:12px;border-top:1px dashed var(--line);padding-top:10px;font-size:12.5px;color:var(--mut)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}
+.chip{border:1px solid var(--line);border-radius:10px;padding:3px 9px;font-size:12px;color:var(--ink)}
+.legend{display:flex;gap:10px;flex-wrap:wrap;font-size:12px;color:var(--mut);margin:6px 0 12px}
+.dot{display:inline-block;width:10px;height:10px;border-radius:3px;margin-left:5px;vertical-align:middle}
+.note{font-size:12px;color:var(--mut);background:var(--card);border:1px solid var(--line);border-radius:12px;padding:10px 12px}
+.na{color:var(--mut);font-size:13px;padding:6px 0}
+table.acc{width:100%;border-collapse:collapse;font-size:12.5px;margin-top:8px}
+table.acc th,table.acc td{padding:6px 4px;text-align:center;border-bottom:1px solid var(--line)}
+table.acc th{color:var(--mut);font-weight:600;font-size:11.5px}
+.warn{background:rgba(214,47,58,.12);border:1px solid var(--high);border-radius:12px;padding:10px 12px;font-size:13px;margin-bottom:12px}
+.empty{text-align:center;padding:22px 10px}
+.btn{margin-top:10px;background:var(--acc);color:#fff;border:0;border-radius:10px;padding:9px 16px;font-size:14px;font-family:inherit}
+h2{font-size:16px;margin:0 0 4px}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1>توقع الضباب – المنطقة الشرقية</h1>
+  <div class="today" id="today"></div>
+  <p class="sub" id="upd">جارٍ التحميل…</p>
+  <div id="banner"></div>
+  <div class="legend">
+    <span><i class="dot" style="background:var(--none)"></i>لا خطر</span>
+    <span><i class="dot" style="background:var(--low)"></i>منخفض</span>
+    <span><i class="dot" style="background:var(--mod)"></i>متوسط</span>
+    <span><i class="dot" style="background:var(--high)"></i>مرتفع</span>
+  </div>
+  <div id="cards"></div>
+  <div id="acc"></div>
+  <div class="note">
+    <b>كيف تقرأ الصفحة؟</b> كل عمود هو احتمال ضباب أو ضباب خفيف (رؤية 5 كم أو أقل بسبب الرطوبة، دون الغبار) في الساعة المكتوبة تحتها (بتوقيت السعودية)، واسم اليوم يظهر أسفل العمود الأول من كل يوم. النموذج تجريبي. النسب معايَرة: في الاختبار حين يقول 80% يحدث الضباب في نحو 80% من الحالات المشابهة. لكنه يخطئ أحيانًا، فنحو 4 من كل 10 إنذارات قد تكون كاذبة. لا تعتمد عليه وحده في قرارات السلامة. النموذج مدرَّب على موسم الضباب (أكتوبر إلى مارس). البيانات: نشرات METAR من Iowa Environmental Mesonet، والتوقعات الجوية من Open-Meteo. هذا الموقع مبادرة تجريبية غير رسمية ولا يغني عن نشرات المركز الوطني للأرصاد.
+  </div>
+</div>
+<script type="application/json" id="fallback">{"generated_utc": "2026-11-24T18:00Z", "replay": true, "stations": {"OEDF": {"name": "الدمام", "available": true, "last_obs_utc": "2026-11-24T18:00Z", "now": {"vis_m": 7998.419799999999, "temp": 23.0, "dew": 21.0, "wind_kt": 4.0, "mist_now": false}, "mist": [{"lead_h": 3, "actual": true, "valid_utc": "2026-11-24T21:00Z", "valid_local": "2026-11-25 00:00", "p": 0.371, "level": "low", "thr": 0.4, "in_season": true}, {"lead_h": 6, "actual": true, "valid_utc": "2026-11-25T00:00Z", "valid_local": "2026-11-25 03:00", "p": 0.912, "level": "high", "thr": 0.35, "in_season": true}, {"lead_h": 9, "actual": true, "valid_utc": "2026-11-25T03:00Z", "valid_local": "2026-11-25 06:00", "p": 0.956, "level": "high", "thr": 0.29, "in_season": true}, {"lead_h": 12, "actual": true, "valid_utc": "2026-11-25T06:00Z", "valid_local": "2026-11-25 09:00", "p": 0.672, "level": "high", "thr": 0.31, "in_season": true}, {"lead_h": 15, "actual": false, "valid_utc": "2026-11-25T09:00Z", "valid_local": "2026-11-25 12:00", "p": 0.002, "level": "none", "thr": 0.29, "in_season": true}, {"lead_h": 18, "actual": false, "valid_utc": "2026-11-25T12:00Z", "valid_local": "2026-11-25 15:00", "p": 0.001, "level": "none", "thr": 0.27, "in_season": true}, {"lead_h": 21, "actual": false, "valid_utc": "2026-11-25T15:00Z", "valid_local": "2026-11-25 18:00", "p": 0.003, "level": "none", "thr": 0.28, "in_season": true}, {"lead_h": 24, "actual": false, "valid_utc": "2026-11-25T18:00Z", "valid_local": "2026-11-25 21:00", "p": 0.035, "level": "none", "thr": 0.31, "in_season": true}], "fog": [{"lead_h": 3, "actual": false, "valid_utc": "2026-11-24T21:00Z", "valid_local": "2026-11-25 00:00", "p": 0.028, "level": "none", "thr": 0.27, "in_season": true}, {"lead_h": 6, "actual": false, "valid_utc": "2026-11-25T00:00Z", "valid_local": "2026-11-25 03:00", "p": 0.423, "level": "moderate", "thr": 0.12, "in_season": true}, {"lead_h": 12, "actual": false, "valid_utc": "2026-11-25T06:00Z", "valid_local": "2026-11-25 09:00", "p": 0.053, "level": "none", "thr": 0.12, "in_season": true}, {"lead_h": 24, "actual": false, "valid_utc": "2026-11-25T18:00Z", "valid_local": "2026-11-25 21:00", "p": 0.001, "level": "none", "thr": 0.14, "in_season": true}], "issued_utc": "2026-11-24T18:00Z"}, "OEDR": {"name": "الظهران", "available": true, "last_obs_utc": "2026-11-24T18:00Z", "now": {"vis_m": 9994.0014, "temp": 24.0, "dew": 22.0, "wind_kt": 6.0, "mist_now": false}, "mist": [{"lead_h": 3, "actual": false, "valid_utc": "2026-11-24T21:00Z", "valid_local": "2026-11-25 00:00", "p": 0.144, "level": "none", "thr": 0.4, "in_season": true}, {"lead_h": 6, "actual": false, "valid_utc": "2026-11-25T00:00Z", "valid_local": "2026-11-25 03:00", "p": 0.777, "level": "high", "thr": 0.35, "in_season": true}, {"lead_h": 9, "actual": true, "valid_utc": "2026-11-25T03:00Z", "valid_local": "2026-11-25 06:00", "p": 0.935, "level": "high", "thr": 0.29, "in_season": true}, {"lead_h": 12, "actual": true, "valid_utc": "2026-11-25T06:00Z", "valid_local": "2026-11-25 09:00", "p": 0.611, "level": "moderate", "thr": 0.31, "in_season": true}, {"lead_h": 15, "actual": false, "valid_utc": "2026-11-25T09:00Z", "valid_local": "2026-11-25 12:00", "p": 0.005, "level": "none", "thr": 0.29, "in_season": true}, {"lead_h": 18, "actual": false, "valid_utc": "2026-11-25T12:00Z", "valid_local": "2026-11-25 15:00", "p": 0.001, "level": "none", "thr": 0.27, "in_season": true}, {"lead_h": 21, "actual": false, "valid_utc": "2026-11-25T15:00Z", "valid_local": "2026-11-25 18:00", "p": 0.02, "level": "none", "thr": 0.28, "in_season": true}, {"lead_h": 24, "actual": false, "valid_utc": "2026-11-25T18:00Z", "valid_local": "2026-11-25 21:00", "p": 0.021, "level": "none", "thr": 0.31, "in_season": true}], "fog": [{"lead_h": 3, "actual": false, "valid_utc": "2026-11-24T21:00Z", "valid_local": "2026-11-25 00:00", "p": 0.009, "level": "none", "thr": 0.27, "in_season": true}, {"lead_h": 6, "actual": false, "valid_utc": "2026-11-25T00:00Z", "valid_local": "2026-11-25 03:00", "p": 0.141, "level": "moderate", "thr": 0.12, "in_season": true}, {"lead_h": 12, "actual": false, "valid_utc": "2026-11-25T06:00Z", "valid_local": "2026-11-25 09:00", "p": 0.027, "level": "none", "thr": 0.12, "in_season": true}, {"lead_h": 24, "actual": false, "valid_utc": "2026-11-25T18:00Z", "valid_local": "2026-11-25 21:00", "p": 0.001, "level": "none", "thr": 0.14, "in_season": true}], "issued_utc": "2026-11-24T18:00Z"}, "OEAH": {"name": "الأحساء", "available": true, "last_obs_utc": "2026-11-24T18:00Z", "now": {"vis_m": 9994.0014, "temp": 21.0, "dew": 17.0, "wind_kt": 3.0, "mist_now": false}, "mist": [{"lead_h": 3, "actual": false, "valid_utc": "2026-11-24T21:00Z", "valid_local": "2026-11-25 00:00", "p": 0.038, "level": "none", "thr": 0.4, "in_season": true}, {"lead_h": 6, "actual": false, "valid_utc": "2026-11-25T00:00Z", "valid_local": "2026-11-25 03:00", "p": 0.221, "level": "low", "thr": 0.35, "in_season": true}, {"lead_h": 9, "actual": false, "valid_utc": "2026-11-25T03:00Z", "valid_local": "2026-11-25 06:00", "p": 0.756, "level": "high", "thr": 0.29, "in_season": true}, {"lead_h": 12, "actual": true, "valid_utc": "2026-11-25T06:00Z", "valid_local": "2026-11-25 09:00", "p": 0.469, "level": "moderate", "thr": 0.31, "in_season": true}, {"lead_h": 15, "actual": false, "valid_utc": "2026-11-25T09:00Z", "valid_local": "2026-11-25 12:00", "p": 0.018, "level": "none", "thr": 0.29, "in_season": true}, {"lead_h": 18, "actual": false, "valid_utc": "2026-11-25T12:00Z", "valid_local": "2026-11-25 15:00", "p": 0.001, "level": "none", "thr": 0.27, "in_season": true}, {"lead_h": 21, "actual": false, "valid_utc": "2026-11-25T15:00Z", "valid_local": "2026-11-25 18:00", "p": 0.003, "level": "none", "thr": 0.28, "in_season": true}, {"lead_h": 24, "actual": false, "valid_utc": "2026-11-25T18:00Z", "valid_local": "2026-11-25 21:00", "p": 0.011, "level": "none", "thr": 0.31, "in_season": true}], "fog": [{"lead_h": 3, "actual": false, "valid_utc": "2026-11-24T21:00Z", "valid_local": "2026-11-25 00:00", "p": 0.003, "level": "none", "thr": 0.27, "in_season": true}, {"lead_h": 6, "actual": false, "valid_utc": "2026-11-25T00:00Z", "valid_local": "2026-11-25 03:00", "p": 0.009, "level": "none", "thr": 0.12, "in_season": true}, {"lead_h": 12, "actual": false, "valid_utc": "2026-11-25T06:00Z", "valid_local": "2026-11-25 09:00", "p": 0.043, "level": "none", "thr": 0.12, "in_season": true}, {"lead_h": 24, "actual": false, "valid_utc": "2026-11-25T18:00Z", "valid_local": "2026-11-25 21:00", "p": 0.001, "level": "none", "thr": 0.14, "in_season": true}], "issued_utc": "2026-11-24T18:00Z"}, "OEJB": {"name": "الجبيل", "available": false}, "OEPA": {"name": "القيصومة", "available": true, "last_obs_utc": "2026-11-24T18:00Z", "now": {"vis_m": 9994.0014, "temp": 24.0, "dew": 3.0, "wind_kt": 6.0, "mist_now": false}, "mist": [{"lead_h": 3, "actual": false, "valid_utc": "2026-11-24T21:00Z", "valid_local": "2026-11-25 00:00", "p": 0.0, "level": "none", "thr": 0.4, "in_season": true}, {"lead_h": 6, "actual": false, "valid_utc": "2026-11-25T00:00Z", "valid_local": "2026-11-25 03:00", "p": 0.001, "level": "none", "thr": 0.35, "in_season": true}, {"lead_h": 9, "actual": false, "valid_utc": "2026-11-25T03:00Z", "valid_local": "2026-11-25 06:00", "p": 0.011, "level": "none", "thr": 0.29, "in_season": true}, {"lead_h": 12, "actual": false, "valid_utc": "2026-11-25T06:00Z", "valid_local": "2026-11-25 09:00", "p": 0.003, "level": "none", "thr": 0.31, "in_season": true}, {"lead_h": 15, "actual": false, "valid_utc": "2026-11-25T09:00Z", "valid_local": "2026-11-25 12:00", "p": 0.001, "level": "none", "thr": 0.29, "in_season": true}, {"lead_h": 18, "actual": false, "valid_utc": "2026-11-25T12:00Z", "valid_local": "2026-11-25 15:00", "p": 0.0, "level": "none", "thr": 0.27, "in_season": true}, {"lead_h": 21, "actual": false, "valid_utc": "2026-11-25T15:00Z", "valid_local": "2026-11-25 18:00", "p": 0.0, "level": "none", "thr": 0.28, "in_season": true}, {"lead_h": 24, "actual": false, "valid_utc": "2026-11-25T18:00Z", "valid_local": "2026-11-25 21:00", "p": 0.001, "level": "none", "thr": 0.31, "in_season": true}], "fog": [{"lead_h": 3, "actual": false, "valid_utc": "2026-11-24T21:00Z", "valid_local": "2026-11-25 00:00", "p": 0.0, "level": "none", "thr": 0.27, "in_season": true}, {"lead_h": 6, "actual": false, "valid_utc": "2026-11-25T00:00Z", "valid_local": "2026-11-25 03:00", "p": 0.0, "level": "none", "thr": 0.12, "in_season": true}, {"lead_h": 12, "actual": false, "valid_utc": "2026-11-25T06:00Z", "valid_local": "2026-11-25 09:00", "p": 0.0, "level": "none", "thr": 0.12, "in_season": true}, {"lead_h": 24, "actual": false, "valid_utc": "2026-11-25T18:00Z", "valid_local": "2026-11-25 21:00", "p": 0.0, "level": "none", "thr": 0.14, "in_season": true}], "issued_utc": "2026-11-24T18:00Z"}}, "accuracy": {"backtest": {"kind": "backtest", "days": 30, "by_lead": {"3": {"n": 2930, "events": 134, "hits": 99, "misses": 35, "false_alarms": 45, "pod": 0.739, "far": 0.312, "csi": 0.553}, "6": {"n": 2917, "events": 133, "hits": 96, "misses": 37, "false_alarms": 69, "pod": 0.722, "far": 0.418, "csi": 0.475}, "9": {"n": 2905, "events": 127, "hits": 94, "misses": 33, "false_alarms": 81, "pod": 0.74, "far": 0.463, "csi": 0.452}, "12": {"n": 2895, "events": 125, "hits": 94, "misses": 31, "false_alarms": 64, "pod": 0.752, "far": 0.405, "csi": 0.497}, "15": {"n": 2881, "events": 124, "hits": 95, "misses": 29, "false_alarms": 72, "pod": 0.766, "far": 0.431, "csi": 0.485}, "18": {"n": 2866, "events": 124, "hits": 100, "misses": 24, "false_alarms": 78, "pod": 0.806, "far": 0.438, "csi": 0.495}, "21": {"n": 2854, "events": 124, "hits": 95, "misses": 29, "false_alarms": 82, "pod": 0.766, "far": 0.463, "csi": 0.461}, "24": {"n": 2840, "events": 124, "hits": 97, "misses": 27, "false_alarms": 65, "pod": 0.782, "far": 0.401, "csi": 0.513}}, "period": ["2026-11-10", "2026-12-11"], "events_max": 134}, "live": null}}</script>
+<script>
+(function(){
+  var LV={none:"لا خطر",low:"منخفض",moderate:"متوسط",high:"مرتفع"};
+  var ORDER={none:0,low:1,moderate:2,high:3};
+  var $=function(id){return document.getElementById(id)};
+  function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e}
+  function loc(utcStr){ // "2026-12-12T13:00Z" -> Riyadh text
+    var d=new Date(utcStr.replace("Z",":00Z").replace("T"," ").replace(" ","T"));
+    if(isNaN(d))return utcStr;
+    d=new Date(d.getTime()+3*3600*1000);
+    var p=function(n){return String(n).padStart(2,"0")};
+    return d.getUTCFullYear()+"-"+p(d.getUTCMonth()+1)+"-"+p(d.getUTCDate())+" "+p(d.getUTCHours())+":"+p(d.getUTCMinutes());
+  }
+  function dayLabel(txt){ // "2026-12-12 21:00" (Riyadh) -> "السبت 12 ديسمبر"
+    var d=new Date(txt.slice(0,10)+"T12:00:00Z");
+    try{return new Intl.DateTimeFormat("ar-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long",timeZone:"UTC"}).format(d)}catch(e){return txt.slice(0,10)}
+  }
+  function render(data){
+    try{$("today").textContent="اليوم: "+new Intl.DateTimeFormat("ar-u-ca-gregory-nu-latn",{weekday:"long",day:"numeric",month:"long",year:"numeric",timeZone:"Asia/Riyadh"}).format(new Date())}catch(e){}
+    var cards=$("cards");cards.textContent="";
+    $("upd").textContent="آخر تحديث: "+loc(data.generated_utc)+" (توقيت السعودية)";
+    var b=$("banner");b.textContent="";
+    if(data.replay){
+      var bb=el("div","banner","عرض تجريبي من الأرشيف: هذا توقع قديم أُصدر في "+loc(data.generated_utc)+" (وليس ليوم اليوم)، وقورن بما حدث فعلًا (● حدث، ○ لم يحدث). هو ليس توقعًا حيًا. سيتحول إلى توقع حي عند أول تحديث ناجح.");
+      b.appendChild(bb);
+    }
+    Object.keys(data.stations).forEach(function(code){
+      var s=data.stations[code];
+      var c=el("div","card");
+      var top=el("div","top");var left=el("div");
+      left.appendChild(el("div","name",s.name+" ("+code+")"));
+      if(!s.available){
+        top.appendChild(left);c.appendChild(top);
+        c.appendChild(el("div","na","لا توجد نشرات رصد حديثة لهذا المطار حاليًا."));
+        cards.appendChild(c);return;
+      }
+      var n=s.now||{};
+      var vis=n.vis_m==null?"—":(n.vis_m>=9000?"+10 كم":(n.vis_m/1000).toFixed(1)+" كم");
+      left.appendChild(el("div","now","الرؤية الآن: "+vis+" · الحرارة "+n.temp+"° · الندى "+n.dew+"° · الرياح "+(n.wind_kt==null?"—":n.wind_kt+" عقدة")));
+      top.appendChild(left);
+      var worst=s.mist.reduce(function(a,x){return x.p>a.p?x:a},s.mist[0]);
+      var lvl=worst.level;
+      var bd=el("div","badge b-"+lvl,LV[lvl]+" · "+Math.round(worst.p*100)+"%");
+      top.appendChild(bd);c.appendChild(top);
+      var tl=el("div","tl");var prevDay="";
+      s.mist.forEach(function(x){
+        var col=el("div","col");
+        col.appendChild(el("div","pct",Math.round(x.p*100)+"%"));
+        var bar=el("div","bar l-"+x.level);bar.style.height=Math.max(3,Math.round(x.p*64))+"px";
+        col.appendChild(bar);
+        var a=el("div","act",x.actual==null?"":(x.actual?"●":"○"));
+        col.appendChild(a);
+        col.appendChild(el("div","tm",x.valid_local.slice(11,16)));
+        var dk=x.valid_local.slice(0,10);
+        col.appendChild(el("div","dy",dk!==prevDay?dayLabel(x.valid_local):""));
+        prevDay=dk;
+        tl.appendChild(col);
+      });
+      c.appendChild(tl);
+      var f=el("div","fog");
+      f.appendChild(el("div",null,"ضباب كثيف (رؤية أقل من 1 كم)"));
+      var ch=el("div","chips");
+      (s.fog||[]).forEach(function(x){ch.appendChild(el("span","chip","بعد "+x.lead_h+" س: "+Math.round(x.p*100)+"%"))});
+      f.appendChild(ch);c.appendChild(f);
+      cards.appendChild(c);
+    });
+  }
+  function accuracy(data){
+    var box=$("acc");box.textContent="";
+    var a=data.accuracy;if(!a)return;
+    var c=el("div","card");
+    c.appendChild(el("h2",null,"الدقة"));
+    var live=a.live;
+    if(live&&live.by_lead&&Object.keys(live.by_lead).length){
+      var ev=0;Object.keys(live.by_lead).forEach(function(k){ev+=live.by_lead[k].events});
+      c.appendChild(el("div","now","الدقة الحية منذ "+live.since+": "+live.n_forecasts+" توقعًا قورنت بالرصد الفعلي، منها "+ev+" ساعة ضباب. "+(ev<30?"العدد لا يزال قليلًا، فلا تعتمد على النسب بعد.":"")));
+      c.appendChild(tbl(live.by_lead));
+    }else{
+      c.appendChild(el("div","now","الدقة الحية: يجري جمعها. كل توقع جديد يُحفظ ثم يقارن بنشرات الرصد، ويظهر الجدول هنا بعد أيام."));
+    }
+    var bt=a.backtest;
+    if(bt&&bt.by_lead){
+      c.appendChild(el("div","now","اختبار رجعي على أرشيف "+bt.period[0]+" إلى "+bt.period[1]+" (ليس توقعًا حيًا، وقد يكون متفائلًا قليلًا):"));
+      c.appendChild(tbl(bt.by_lead));
+    }
+    box.appendChild(c);
+  }
+  function tbl(by){
+    var t=el("table","acc");var h=el("tr");
+    ["بعد","يلتقط","إنذار كاذب","ساعات ضباب"].forEach(function(x){h.appendChild(el("th",null,x))});
+    t.appendChild(h);
+    Object.keys(by).sort(function(x,y){return x-y}).forEach(function(k){
+      var v=by[k];var r=el("tr");
+      r.appendChild(el("td",null,k+" س"));
+      r.appendChild(el("td",null,v.pod==null?"—":Math.round(v.pod*100)+"%"));
+      r.appendChild(el("td",null,v.far==null?"—":Math.round(v.far*100)+"%"));
+      r.appendChild(el("td",null,String(v.events)));
+      t.appendChild(r);
+    });
+    return t;
+  }
+  function stale(data){
+    var b=$("banner");
+    if(data.replay)return;
+    var d=new Date(data.generated_utc.replace("Z",":00Z"));
+    var hrs=(Date.now()-d.getTime())/3600000;
+    if(hrs>6)b.appendChild(el("div","warn","تنبيه: هذا التوقع قديم، صدر قبل "+Math.round(hrs)+" ساعة، فقد لا يمثل الوضع الآن."));
+  }
+  var fb=JSON.parse($("fallback").textContent);
+  var done=false;
+  function show(d){done=true;try{render(d);stale(d);accuracy(d)}catch(e){$("upd").textContent="تعذّر عرض البيانات"}}
+  function empty(){
+    done=true;$("upd").textContent="لا يوجد توقع حي حاليًا";
+    var cards=$("cards");cards.textContent="";
+    var c=el("div","card empty");
+    c.appendChild(el("div","name","بانتظار أول تحديث حي"));
+    c.appendChild(el("div","now","لم يصل توقع حي بعد، أو تعذّر الاتصال بقاعدة البيانات."));
+    var bt=el("button","btn","عرض مثال من الأرشيف");
+    bt.onclick=function(){show(fb)};
+    c.appendChild(bt);cards.appendChild(c);
+    accuracy(fb);
+  }
+  var timer=setTimeout(function(){if(!done)empty()},12000);
+  (async function(){
+    try{
+      var r=await fetch("forecast.json?t="+Date.now(),{cache:"no-store"});
+      if(!r.ok)throw new Error("http");
+      var d=await r.json();
+      clearTimeout(timer);
+      if(d.waiting||!d.stations||!Object.keys(d.stations).length){if(d.accuracy)fb.accuracy=d.accuracy;empty()}
+      else show(d);
+    }catch(e){clearTimeout(timer);if(!done)empty()}
+  })();
+})();
+</script>
+</body>
+</html>
