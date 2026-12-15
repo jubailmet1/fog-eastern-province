@@ -5,10 +5,8 @@ Needs internet: latest METAR (IEM) + NWP forecast (Open-Meteo) and the trained m
 import json
 from pathlib import Path
 import sys
-import time
 
 import joblib
-import numpy as np
 import pandas as pd
 
 from . import config as cfg
@@ -16,7 +14,7 @@ from .config import ALL, MODELS
 from .data import parse_metar, parse_nwp
 from .features import build_features
 from .calibrate import apply_calibration
-from .fetch import fetch_metar_df, fetch_open_meteo
+from .fetch import fetch_metar_df
 from . import verify
 
 NAMES = {"OEDF": "الدمام", "OEDR": "الظهران", "OEAH": "الأحساء", "OEJB": "الجبيل", "OEPA": "القيصومة"}
@@ -69,7 +67,7 @@ def main(out="forecast.json", asof=None):
             df = fetch_metar_df(s, (now - pd.Timedelta(days=4)).normalize(), now + pd.Timedelta(days=1))
             if len(df):
                 o = parse_metar(df)
-                if o.index.max() >= now - pd.Timedelta(hours=12):  # only stations with fresh data
+                if o.index.max() >= now - pd.Timedelta(hours=4):  # only stations with fresh data (<= 4 h old)
                     obs[s] = o
         except Exception as e:  # noqa: BLE001
             print("METAR fail", s, str(e)[:80])

@@ -95,6 +95,11 @@ th{color:var(--mut);font-weight:600;font-size:11.5px}
       });
       h+='</div></div>';
     }
+    if(d.near_misses&&d.near_misses.length){
+      h+='<div class="card"><h2>شبه إصابة (+12 س)</h2><p class="note" style="margin-top:0">الجو كان مشبعًا بالرطوبة (الفرق بين الحرارة والندى درجة أو أقل) والرؤية أقل من 8 كم، لكنها لم تبلغ حد الضباب الخفيف (5 كم). لا تُحسب إنذارًا كاذبًا بالكامل.</p><div class="list">';
+      d.near_misses.forEach(function(e){h+='<div class="item"><span>'+(NAMES[e.station]||e.station)+' · '+ltr(e.start_local)+' · '+e.hours+' س</span><span class="mut">احتمال '+pct(e.p12)+'</span></div>'});
+      h+='</div></div>';
+    }
     if(d.false_alarms&&d.false_alarms.length){
       h+='<div class="card"><h2>آخر الإنذارات الكاذبة (+12 س)</h2><div class="list">';
       d.false_alarms.forEach(function(e){h+='<div class="item"><span>'+(NAMES[e.station]||e.station)+' · '+ltr(e.start_local)+' · '+e.hours+' س</span><span class="mut">احتمال '+pct(e.p12)+'</span></div>'});

@@ -29,6 +29,7 @@ jobs:
           git config user.email "fogcast-bot@users.noreply.github.com"
           git add site data
           git diff --cached --quiet || git commit -m "update forecast $(date -u +%FT%TZ)"
+          git pull --rebase origin main
           git push
       - uses: actions/upload-pages-artifact@v3
         with:
