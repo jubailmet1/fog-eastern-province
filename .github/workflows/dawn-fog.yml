@@ -1,0 +1,29 @@
+name: dawn-fog
+on:
+  schedule:
+    - cron: "40 4,10,16,22 * * *"   # UTC, بعد صدور دورات GFS
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency: dawn-fog
+jobs:
+  run:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+          cache: pip
+          cache-dependency-path: dawn_fog/requirements.txt
+      - run: pip install -r dawn_fog/requirements.txt
+      - run: python -W ignore dawn_fog/forecast.py --json site/dawn_fog.json
+      - name: Commit
+        run: |
+          git config user.name "fogcast-bot"
+          git config user.email "fogcast-bot@users.noreply.github.com"
+          git add site/dawn_fog.json data/dawn_fog_log.jsonl
+          git diff --cached --quiet || git commit -m "dawn fog forecast $(date -u +%FT%TZ)"
+          git pull --rebase origin main
+          git push
